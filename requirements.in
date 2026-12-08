@@ -1,0 +1,7 @@
+fastapi[standard]
+sqlalchemy>=2,<3
+alembic
+pydantic-settings
+PyJWT
+passlib[bcrypt]
+python-multipart
