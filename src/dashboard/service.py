@@ -9,8 +9,7 @@ from src.users.models import User
 
 def _month_start() -> datetime:
     now = datetime.now(timezone.utc)
-    # Naive UTC so SQLite comparisons work (SQLite strips tzinfo on read)
-    return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
+    return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
 
 def get_dashboard(db: Session, viewer: User) -> Dict[str, Any]:
