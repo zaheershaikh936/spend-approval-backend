@@ -37,7 +37,7 @@ def run() -> None:
                     email=u["email"],
                     name=u["name"],
                     role=u["role"],
-                    password_hash=hash_password("password"),
+                    password_hash=hash_password("Test@1234"),
                 ))
 
         for c in CATEGORIES:
