@@ -40,6 +40,9 @@ alembic/versions/*.pyc
 *.swp
 *.swo
 
+# Local docs
+doc/
+
 # OS
 .DS_Store
 Thumbs.db
