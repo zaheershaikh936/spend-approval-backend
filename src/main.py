@@ -16,24 +16,14 @@ from src.finance.router import router as finance_router
 from src.config.router import router as config_router
 from src.dashboard.router import router as dashboard_router
 
-Base.metadata.create_all(bind=engine)
-
-# Auto-seed on first deploy (no-op if data already exists)
-def _auto_seed() -> None:
-    from src.users.models import User
-    with SessionLocal() as db:
-        if db.query(User).count() == 0:
-            from src.core.seed import run
-            run()
-
-_auto_seed()
-
 app = FastAPI(title="Orvane Spend Approval API", version="1.0.0")
 
+# CORS — allow "*" or a specific origin
+_origins = ["*"] if settings.FRONTEND_ORIGIN == "*" else [settings.FRONTEND_ORIGIN]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_ORIGIN],
-    allow_credentials=True,
+    allow_origins=_origins,
+    allow_credentials=_origins != ["*"],  # credentials can't be used with wildcard
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -44,6 +34,20 @@ app.include_router(approvals_router)
 app.include_router(finance_router)
 app.include_router(config_router)
 app.include_router(dashboard_router)
+
+
+@app.on_event("startup")
+def on_startup() -> None:
+    Base.metadata.create_all(bind=engine)
+    # Auto-seed if DB is empty
+    from src.users.models import User
+    try:
+        with SessionLocal() as db:
+            if db.query(User).count() == 0:
+                from src.core.seed import run
+                run()
+    except Exception:
+        pass  # don't block startup if seed fails
 
 
 @app.get("/health", tags=["health"])
