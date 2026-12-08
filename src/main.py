@@ -18,6 +18,16 @@ from src.dashboard.router import router as dashboard_router
 
 Base.metadata.create_all(bind=engine)
 
+# Auto-seed on first deploy (no-op if data already exists)
+def _auto_seed() -> None:
+    from src.users.models import User
+    with SessionLocal() as db:
+        if db.query(User).count() == 0:
+            from src.core.seed import run
+            run()
+
+_auto_seed()
+
 app = FastAPI(title="Orvane Spend Approval API", version="1.0.0")
 
 app.add_middleware(
