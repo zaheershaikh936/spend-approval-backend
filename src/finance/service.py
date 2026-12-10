@@ -4,6 +4,7 @@ from typing import List
 from fastapi import HTTPException
 from sqlalchemy.orm import Session, joinedload
 from src.requests.models import SpendRequest
+from src.notifications.service import notify_paid
 
 
 def get_finance_requests(db: Session) -> List[SpendRequest]:
@@ -32,6 +33,7 @@ def mark_paid(db: Session, request_id: str) -> SpendRequest:
         raise HTTPException(status_code=409, detail="Only approved requests can be marked as paid")
     req.status = "paid"
     req.paid_at = datetime.now(timezone.utc)
+    notify_paid(db, req)
     db.commit()
     db.refresh(req)
     return req
