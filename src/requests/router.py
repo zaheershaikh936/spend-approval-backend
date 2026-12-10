@@ -1,13 +1,17 @@
 from __future__ import annotations
 from decimal import Decimal
+from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
-from src.auth.dependencies import get_current_user
+from src.auth.dependencies import get_current_user, require_role
 from src.core.database import get_db
 from src.requests.schemas import RequestIdOut, UserRequestOut
 from src.requests.service import create_request, list_my_requests
+from src.requests.models import SpendRequest
 from src.users.models import User
+
+SLA_HOURS = 24
 
 router = APIRouter(tags=["requests"])
 
@@ -53,3 +57,33 @@ def get_my_requests(
     current_user: User = Depends(get_current_user),
 ) -> List[UserRequestOut]:
     return [_serialize(r) for r in list_my_requests(db, current_user.id)]
+
+
+@router.get("/requests/overdue", tags=["sla"])
+def overdue_requests(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role("manager", "nadia", "finance")),
+) -> dict:
+    threshold = datetime.now(timezone.utc) - timedelta(hours=SLA_HOURS)
+    overdue = (
+        db.query(SpendRequest)
+        .filter(SpendRequest.status == "pending", SpendRequest.submitted_at < threshold)
+        .all()
+    )
+    now = datetime.now(timezone.utc)
+    return {
+        "overdue_count": len(overdue),
+        "sla_hours": SLA_HOURS,
+        "requests": [
+            {
+                "id": r.id,
+                "description": r.description,
+                "requester_name": r.requester.name,
+                "amount": float(r.amount),
+                "currency": r.currency,
+                "submitted_at": r.submitted_at.isoformat(),
+                "hours_overdue": int((now - r.submitted_at).total_seconds() / 3600),
+            }
+            for r in overdue
+        ],
+    }
