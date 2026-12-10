@@ -3,6 +3,7 @@ from src.core.database import SessionLocal, Base, engine
 import src.users.models  # noqa: F401
 import src.requests.models  # noqa: F401
 import src.templates.models  # noqa: F401
+import src.recurring.models  # noqa: F401
 from src.users.models import User
 from src.requests.models import Category, Project, Trip
 from src.core.security import hash_password

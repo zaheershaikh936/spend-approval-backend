@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     TOKEN_EXPIRE_HOURS: int = 24
     SUPABASE_URL: str = ""
     SUPABASE_PUBLISHABLE_KEY: str = ""
+    CRON_SECRET: str = "dev-cron-secret"
 
 
 settings = Settings()
