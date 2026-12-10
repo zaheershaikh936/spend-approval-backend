@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     SUPABASE_URL: str = ""
     SUPABASE_PUBLISHABLE_KEY: str = ""
     CRON_SECRET: str = "dev-cron-secret"
+    GROQ_API_KEY: str = ""
 
 
 settings = Settings()

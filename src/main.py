@@ -21,6 +21,7 @@ from src.dashboard.router import router as dashboard_router
 from src.notifications.router import router as notifications_router
 from src.templates.router import router as templates_router
 from src.recurring.router import router as recurring_router, internal_router as recurring_internal_router
+from src.ai.router import router as ai_router
 
 app = FastAPI(title="Orvane Spend Approval API", version="1.0.0")
 
@@ -44,6 +45,7 @@ app.include_router(notifications_router)
 app.include_router(templates_router)
 app.include_router(recurring_router)
 app.include_router(recurring_internal_router)
+app.include_router(ai_router)
 
 
 @app.get("/health", tags=["health"])
