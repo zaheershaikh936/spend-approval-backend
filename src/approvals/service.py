@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session, joinedload
 from src.requests.models import SpendRequest
 from src.users.models import User
+from src.notifications.service import notify_approved, notify_rejected
 
 
 def get_inbox(db: Session, approver: User) -> List[SpendRequest]:
@@ -31,6 +32,7 @@ def approve(db: Session, request_id: str, approver: User) -> None:
     req.status = "approved"
     req.approved_at = datetime.now(timezone.utc)
     req.approved_by_id = approver.id
+    notify_approved(db, req)
     db.commit()
 
 
@@ -44,4 +46,5 @@ def reject(db: Session, request_id: str, approver: User, reason: str) -> None:
         raise HTTPException(status_code=409, detail="Request is not pending")
     req.status = "rejected"
     req.rejection_reason = reason.strip()
+    notify_rejected(db, req, reason.strip())
     db.commit()
