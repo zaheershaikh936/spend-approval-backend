@@ -9,6 +9,8 @@ from src.core.database import SessionLocal
 import src.users.models  # noqa: F401
 import src.requests.models  # noqa: F401
 import src.notifications.models  # noqa: F401
+import src.templates.models  # noqa: F401
+import src.recurring.models  # noqa: F401
 
 from src.auth.router import router as auth_router
 from src.requests.router import router as requests_router
@@ -17,6 +19,8 @@ from src.finance.router import router as finance_router
 from src.config.router import router as config_router
 from src.dashboard.router import router as dashboard_router
 from src.notifications.router import router as notifications_router
+from src.templates.router import router as templates_router
+from src.recurring.router import router as recurring_router, internal_router as recurring_internal_router
 
 app = FastAPI(title="Orvane Spend Approval API", version="1.0.0")
 
@@ -37,6 +41,9 @@ app.include_router(finance_router)
 app.include_router(config_router)
 app.include_router(dashboard_router)
 app.include_router(notifications_router)
+app.include_router(templates_router)
+app.include_router(recurring_router)
+app.include_router(recurring_internal_router)
 
 
 @app.get("/health", tags=["health"])
