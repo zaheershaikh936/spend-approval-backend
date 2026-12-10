@@ -4,6 +4,7 @@ from typing import List, Optional
 from sqlalchemy.orm import Session, joinedload
 from src.requests.models import SpendRequest
 from src.users.models import User
+from src.notifications.service import notify
 
 
 def create_request(
@@ -29,6 +30,20 @@ def create_request(
         status="pending",
     )
     db.add(req)
+    db.flush()  # get req.id before commit so notifications can reference it
+
+    approvers = (
+        db.query(User)
+        .filter(User.role.in_(["manager", "nadia"]), User.is_active == True)  # noqa: E712
+        .all()
+    )
+    for approver in approvers:
+        notify(
+            db, approver.id, "submitted",
+            f'{requester.name} submitted a new request: "{description}"',
+            req.id,
+        )
+
     db.commit()
     db.refresh(req)
     return req
